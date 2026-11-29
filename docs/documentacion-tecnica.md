@@ -100,15 +100,15 @@ La construcción de la imagen ocurrió en el entorno de GitHub Actions. Este res
 
 ### Etapas del pipeline
 
-![Etapas de CI completadas](../evidencias/01-pipeline-ci.png)
+![Etapas de CI completadas](../evidencias/02-pipeline-ci.png)
 
 ### Resultado de las pruebas
 
-![Resultado de las 15 pruebas](../evidencias/02-pruebas.png)
+![Resultado de las 15 pruebas](../evidencias/03-pruebas.png)
 
 ### Construcción de la imagen
 
-![Construcción Docker completada](../evidencias/03-docker.png)
+![Construcción Docker completada](../evidencias/04-docker.png)
 
 La ejecución se puede consultar en:
 
