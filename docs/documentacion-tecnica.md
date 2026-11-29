@@ -114,6 +114,19 @@ La ejecución se puede consultar en:
 
 https://github.com/yessicadgo9-star/monitor-temperatura-devops/actions/runs/46285605921
 
+### Comprobación de la aplicación en el entorno local
+
+Se ejecutó la aplicación en el computador utilizando Python 3.12.10. Desde el formulario se ingresaron dos temperaturas para comprobar los resultados:
+
+- Con 65 °C se obtuvo el estado NORMAL.
+- Con 80 °C se obtuvo el estado ALERTA, correspondiente al límite definido.
+
+Estas comprobaciones muestran el funcionamiento local del formulario y complementan las pruebas automatizadas.
+
+![Aplicación con resultado NORMAL](../evidencias/05-app-normal.png)
+
+![Aplicación con resultado ALERTA](../evidencias/06-app-alerta.png)
+
 ## 8. Conclusiones
 
 El laboratorio permitió comprobar cómo un cambio enviado al repositorio puede activar la instalación de dependencias, las pruebas y la construcción de una imagen sin repetir cada paso manualmente. En este caso, las validaciones finalizaron correctamente. También se definieron las etapas necesarias para publicar la imagen mediante Jenkins, aunque su ejecución queda pendiente. El despliegue en Kubernetes y el monitoreo corresponden a fases posteriores del proyecto.
