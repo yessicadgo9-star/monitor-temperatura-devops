@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monitor de temperatura | Laboratorio DevOps</title>
+  <style>
+    body {font-family: Arial, sans-serif; background: #eef3f6; color: #183044; margin: 0; padding: 24px;}
+    main {max-width: 620px; margin: 40px auto; padding: 32px; background: white; border-radius: 12px;}
+    h1 {font-size: 28px;} p {line-height: 1.6;} label {display: block; font-weight: bold; margin-bottom: 8px;}
+    input {box-sizing: border-box; width: 100%; padding: 12px; font-size: 18px; border: 1px solid #687c8b; border-radius: 5px;}
+    button {background: #195a78; color: white; border: 0; border-radius: 5px; padding: 13px 20px; margin-top: 16px; font-size: 16px; cursor: pointer;}
+    .normal {background: #e4f4eb; border-left: 5px solid #28734c; padding: 16px;}
+    .alerta, .error {background: #fff0e1; border-left: 5px solid #a74b00; padding: 16px;}
+    .nota {font-size: 14px; color: #526573;}
+  </style>
+</head>
+<body>
+<main>
+  <p class="nota">Fundamentos de DevOps · Actividad 3</p>
+  <h1>Monitor de temperatura</h1>
+  <p>Ingresa una temperatura en grados Celsius para evaluar una regla de ejemplo.</p>
+  <form method="post">
+    <label for="temperatura">Temperatura (°C)</label>
+    <input id="temperatura" name="temperatura" type="number" step="any" required value="{{ valor }}" placeholder="Por ejemplo: 65">
+    <button type="submit">Evaluar temperatura</button>
+  </form>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if resultado %}
+  <p class="{{ resultado.estado }}" role="status">
+    <strong>{{ resultado.estado | upper }}</strong> · {{ resultado.temperatura }} °C<br>
+    {% if resultado.estado == 'alerta' %}La lectura alcanza o supera el umbral de ejemplo.
+    {% else %}La lectura está por debajo del umbral de ejemplo.{% endif %}
+  </p>
+  {% endif %}
+  <p class="nota">Regla: menos de {{ limite }} °C = normal; desde {{ limite }} °C = alerta.</p>
+  <p class="nota">Demostración académica. No está conectada a sensores, no predice fallas y no controla equipos reales.</p>
+</main>
+</body>
+</html>
