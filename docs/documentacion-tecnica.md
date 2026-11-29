@@ -108,7 +108,7 @@ La construcción de la imagen ocurrió en el entorno de GitHub Actions. Este res
 
 ### Construcción de la imagen
 
-![Construcción Docker completada](../evidencias/04-docker.png)
+![Construcción Docker completada](../evidencias/04-docker-ci.png)
 
 La ejecución se puede consultar en:
 
