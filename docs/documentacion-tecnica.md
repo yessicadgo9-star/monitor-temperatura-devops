@@ -1,6 +1,6 @@
 # Documentación técnica: laboratorio de CI/CD
 
-**Estudiante:** Yessica Delgado
+**Estudiante:** Yessica Delgado 
 **Asignatura:** Fundamentos de DevOps  
 **Proyecto:** Monitor de temperatura
 
