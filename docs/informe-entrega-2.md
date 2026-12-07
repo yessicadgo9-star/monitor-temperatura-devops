@@ -116,7 +116,7 @@ Los valores corresponden a una medición puntual durante la ejecución, no a una
 
 La consulta de reglas de Prometheus registró `MonitorTemperaturaSinReplicas` con estado `inactive`, salud `ok`, severidad `warning` y duración de 120 segundos. El estado inactivo es coherente con la disponibilidad de una réplica. Se verificó la carga y evaluación de la regla, sin inducir una falla para comprobar el cambio a firing. No se configuraron canales de notificación externos.
 
-![Dashboard de Grafana con métricas registradas en la ejecución n.º 1](evidencias/14-dashboard-grafana.png)
+![Dashboard de Grafana con métricas registradas en la ejecución n.º 1](../evidencias/14-dashboard-grafana.png)
 
 El clúster del ejecutor de GitHub Actions es temporal y se elimina al finalizar el trabajo. El resultado se conserva mediante capturas e informes, no como un enlace a un dashboard permanentemente disponible.
 
@@ -137,30 +137,30 @@ El clúster del ejecutor de GitHub Actions es temporal y se elimina al finalizar
 
 Los informes técnicos de seguridad se encuentran en los artefactos de GitHub Actions de la ejecución n.º 15 y se conservan como anexos de esta entrega:
 
-- [Informe Snyk (JSON)](evidencias/informe-snyk.json).
-- [Informe Trivy (TXT)](evidencias/informe-trivy.txt).
-- [CI con Ruff y Trivy](evidencias/05-ci-ruff-trivy.png).
-- [Hallazgos de Snyk en la imagen base](evidencias/06-snyk-resultados-imagen.png).
-- [Recomendaciones de Snyk](evidencias/07-snyk-recomendaciones.png).
-- [Ejecución de CI n.º 15](evidencias/08-ci-seguridad-ejecucion-15.png).
-- [Disponibilidad de Docker](evidencias/09-docker-funcionando.png).
-- [Nodo de Kubernetes en estado Ready](evidencias/10-cluster-kubernetes.png).
-- [Acceso a la configuración inicial de Jenkins](evidencias/11-jenkins-configuracion-inicial.png).
+- [Informe Snyk (JSON)](../evidencias/informe-snyk.json).
+- [Informe Trivy (TXT)](../evidencias/informe-trivy.txt).
+- [CI con Ruff y Trivy](../evidencias/08-ci-ruff-trivy.png).
+- [Hallazgos de Snyk en la imagen base](../evidencias/09-snyk-resultados-imagen.png).
+- [Recomendaciones de Snyk](../evidencias/10-snyk-recomendaciones.png).
+- [Ejecución de CI n.º 15](../evidencias/11-ci-seguridad-ejecucion-15.png).
+- [Disponibilidad de Docker](../evidencias/12-docker-funcionando.png).
+- [Nodo de Kubernetes en estado Ready](../evidencias/13-cluster-kubernetes.png).
+- [Acceso a la configuración inicial de Jenkins](../evidencias/14-jenkins-configuracion-inicial.png).
 
-- [Primer intento del pipeline local de Jenkins](evidencias/12-jenkins-intento-inicial.png).
-- [Despliegue de la aplicación en Kubernetes](evidencias/13-despliegue-kubernetes.png).
-- [Dashboard de Grafana](evidencias/14-dashboard-grafana.png).
-- [Pods de monitoreo activos](evidencias/15-monitoreo-kubernetes.png).
-- [Creación del dashboard y regla de alerta](evidencias/16-dashboard-regla-creados.png).
-- [Reenvío del puerto local de Grafana](evidencias/17-acceso-grafana-local.png).
-- [Bloqueo del entorno virtual](evidencias/18-bloqueo-virtualbox.png).
-- [Ejecución exitosa de verificación de monitoreo](evidencias/19-verificacion-monitoreo-exitosa.png).
-- [Despliegue en el clúster temporal](evidencias/monitoreo-github/despliegue.txt).
-- [Pods del clúster de monitoreo temporal](evidencias/monitoreo-github/pods-monitoreo.txt).
-- [Estado final de pods y servicios](evidencias/monitoreo-github/estado-final.txt).
-- [Consultas y resultados de Prometheus](evidencias/monitoreo-github/metricas-prometheus.json).
-- [Regla aplicada en Kubernetes](evidencias/monitoreo-github/regla-configurada.yaml).
-- [Estado de la alerta en Prometheus](evidencias/monitoreo-github/alerta-prometheus.json).
+- [Primer intento del pipeline local de Jenkins](../evidencias/12-jenkins-intento-inicial.png).
+- [Despliegue de la aplicación en Kubernetes](../evidencias/13-despliegue-kubernetes.png).
+- [Dashboard de Grafana](../evidencias/14-dashboard-grafana.png).
+- [Pods de monitoreo activos](../evidencias/15-monitoreo-kubernetes.png).
+- [Creación del dashboard y regla de alerta](../evidencias/16-dashboard-regla-creados.png).
+- [Reenvío del puerto local de Grafana](../evidencias/17-acceso-grafana-local.png).
+- [Bloqueo del entorno virtual](../evidencias/18-bloqueo-virtualbox.png).
+- [Ejecución exitosa de verificación de monitoreo](../evidencias/19-verificacion-monitoreo-exitosa.png).
+- [Despliegue en el clúster temporal](../evidencias/monitoreo-github/despliegue.txt).
+- [Pods del clúster de monitoreo temporal](../evidencias/monitoreo-github/pods-monitoreo.txt).
+- [Estado final de pods y servicios](../evidencias/monitoreo-github/estado-final.txt).
+- [Consultas y resultados de Prometheus](../evidencias/monitoreo-github/metricas-prometheus.json).
+- [Regla aplicada en Kubernetes](../evidencias/monitoreo-github/regla-configurada.yaml).
+- [Estado de la alerta en Prometheus](../evidencias/monitoreo-github/alerta-prometheus.json).
 
 Las evidencias describen solamente las etapas realizadas. No se incluyen credenciales ni tokens.
 
