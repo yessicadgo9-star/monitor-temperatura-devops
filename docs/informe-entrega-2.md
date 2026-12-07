@@ -110,7 +110,7 @@ Se preparó una configuración de monitoreo reproducible, incluida en la carpeta
 
 Los informes técnicos de seguridad se encuentran en los artefactos de GitHub Actions de la ejecución n.º 15 y se conservan como anexos de esta entrega:
 
-- [Informe Snyk (JSON)](monitor-temperatura-devops/evidencias/informe-snyk.json).
+- [Informe Snyk (JSON)](../evidencias/informe-snyk.json).
 - [Informe Trivy (TXT)](monitor-temperatura-devops/evidencias/informe-trivy.txt).
 - [CI con Ruff y Trivy](monitor-temperatura-devops/evidencias/08-ci-ruff-trivy.png).
 - [Hallazgos de Snyk en la imagen base](monitor-temperatura-devops/evidencias/09-snyk-resultados-imagen.png).
