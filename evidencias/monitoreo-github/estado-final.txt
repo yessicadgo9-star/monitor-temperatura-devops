@@ -1,0 +1,17 @@
+NAME                                                        READY   STATUS    RESTARTS   AGE     IP            NODE                   NOMINATED NODE   READINESS GATES
+pod/alertmanager-monitoreo-kube-prometheus-alertmanager-0   2/2     Running   0          2m31s   10.244.0.10   devops-control-plane   <none>           <none>
+pod/monitoreo-grafana-6f94745858-jfmmb                      3/3     Running   0          2m35s   10.244.0.9    devops-control-plane   <none>           <none>
+pod/monitoreo-kube-prometheus-operator-55d7f854f6-bzj4b     1/1     Running   0          2m35s   10.244.0.7    devops-control-plane   <none>           <none>
+pod/monitoreo-kube-state-metrics-7d87fbd458-4wjww           1/1     Running   0          2m35s   10.244.0.8    devops-control-plane   <none>           <none>
+pod/monitoreo-prometheus-node-exporter-6rb69                1/1     Running   0          2m35s   172.18.0.2    devops-control-plane   <none>           <none>
+pod/prometheus-monitoreo-kube-prometheus-prometheus-0       2/2     Running   0          2m31s   10.244.0.11   devops-control-plane   <none>           <none>
+
+NAME                                             TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE     SELECTOR
+service/alertmanager-operated                    ClusterIP   None            <none>        9093/TCP,9094/TCP,9094/UDP   2m31s   app.kubernetes.io/name=alertmanager
+service/monitoreo-grafana                        ClusterIP   10.96.119.130   <none>        80/TCP                       2m35s   app.kubernetes.io/instance=monitoreo,app.kubernetes.io/name=grafana
+service/monitoreo-kube-prometheus-alertmanager   ClusterIP   10.96.122.66    <none>        9093/TCP,8080/TCP            2m35s   alertmanager=monitoreo-kube-prometheus-alertmanager,app.kubernetes.io/name=alertmanager
+service/monitoreo-kube-prometheus-operator       ClusterIP   10.96.51.220    <none>        443/TCP                      2m35s   app=kube-prometheus-stack-operator,release=monitoreo
+service/monitoreo-kube-prometheus-prometheus     ClusterIP   10.96.113.228   <none>        9090/TCP,8080/TCP            2m35s   app.kubernetes.io/name=prometheus,operator.prometheus.io/name=monitoreo-kube-prometheus-prometheus
+service/monitoreo-kube-state-metrics             ClusterIP   10.96.155.12    <none>        8080/TCP                     2m35s   app.kubernetes.io/instance=monitoreo,app.kubernetes.io/name=kube-state-metrics
+service/monitoreo-prometheus-node-exporter       ClusterIP   10.96.162.39    <none>        9100/TCP                     2m35s   app.kubernetes.io/instance=monitoreo,app.kubernetes.io/name=prometheus-node-exporter
+service/prometheus-operated                      ClusterIP   None            <none>        9090/TCP                     2m31s   app.kubernetes.io/name=prometheus

@@ -1,0 +1,28 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"monitoring.coreos.com/v1","kind":"PrometheusRule","metadata":{"annotations":{},"labels":{"release":"monitoreo"},"name":"monitor-temperatura-alertas","namespace":"monitoring"},"spec":{"groups":[{"name":"monitor-temperatura","rules":[{"alert":"MonitorTemperaturaSinReplicas","annotations":{"description":"No hay réplicas disponibles del Deployment durante dos minutos.","summary":"Monitor de temperatura sin réplicas disponibles"},"expr":"(sum(kube_deployment_status_replicas_available{namespace=\"devops\",deployment=\"monitor-temperatura\"}) or vector(0)) \u003c 1","for":"2m","labels":{"severity":"warning"}}]}]}}
+    prometheus-operator-validated: "true"
+  creationTimestamp: "2026-12-07T07:05:01Z"
+  generation: 1
+  labels:
+    release: monitoreo
+  name: monitor-temperatura-alertas
+  namespace: monitoring
+  resourceVersion: "1080"
+  uid: c9b96761-38f5-4982-8bcd-59ffa2aa1957
+spec:
+  groups:
+  - name: monitor-temperatura
+    rules:
+    - alert: MonitorTemperaturaSinReplicas
+      annotations:
+        description: No hay réplicas disponibles del Deployment durante dos minutos.
+        summary: Monitor de temperatura sin réplicas disponibles
+      expr: (sum(kube_deployment_status_replicas_available{namespace="devops",deployment="monitor-temperatura"})
+        or vector(0)) < 1
+      for: 2m
+      labels:
+        severity: warning

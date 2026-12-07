@@ -1,0 +1,50 @@
+{
+  "cpu_nucleos": {
+    "consulta": "sum(rate(container_cpu_usage_seconds_total{namespace=\"devops\",container=\"monitor-temperatura\"}[2m]))",
+    "resultado": [
+      {
+        "metric": {},
+        "value": [
+          1796627199.139,
+          "0.00009958955300075597"
+        ]
+      }
+    ]
+  },
+  "memoria_bytes": {
+    "consulta": "sum(container_memory_working_set_bytes{namespace=\"devops\",container=\"monitor-temperatura\"})",
+    "resultado": [
+      {
+        "metric": {},
+        "value": [
+          1796627199.144,
+          "26361856"
+        ]
+      }
+    ]
+  },
+  "pods_running": {
+    "consulta": "sum(kube_pod_status_phase{namespace=\"devops\",phase=\"Running\"} == 1)",
+    "resultado": [
+      {
+        "metric": {},
+        "value": [
+          1796627199.15,
+          "1"
+        ]
+      }
+    ]
+  },
+  "replicas_disponibles": {
+    "consulta": "sum(kube_deployment_status_replicas_available{namespace=\"devops\",deployment=\"monitor-temperatura\"})",
+    "resultado": [
+      {
+        "metric": {},
+        "value": [
+          1796627199.154,
+          "1"
+        ]
+      }
+    ]
+  }
+}

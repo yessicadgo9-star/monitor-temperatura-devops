@@ -1,0 +1,8 @@
+NAME                                  READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS            IMAGES                    SELECTOR
+deployment.apps/monitor-temperatura   1/1     1            1           12s   monitor-temperatura   monitor-temperatura:lab   app=monitor-temperatura
+
+NAME                                       READY   STATUS    RESTARTS   AGE   IP           NODE                   NOMINATED NODE   READINESS GATES
+pod/monitor-temperatura-5cc984798d-449gj   1/1     Running   0          12s   10.244.0.5   devops-control-plane   <none>           <none>
+
+NAME                          TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE   SELECTOR
+service/monitor-temperatura   ClusterIP   10.96.97.47   <none>        80/TCP    12s   app=monitor-temperatura

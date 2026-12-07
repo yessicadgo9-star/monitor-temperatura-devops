@@ -1,0 +1,21 @@
+[
+  {
+    "state": "inactive",
+    "name": "MonitorTemperaturaSinReplicas",
+    "query": "(sum(kube_deployment_status_replicas_available{deployment=\"monitor-temperatura\",namespace=\"devops\"}) or vector(0)) < 1",
+    "duration": 120,
+    "keepFiringFor": 0,
+    "labels": {
+      "severity": "warning"
+    },
+    "annotations": {
+      "description": "No hay réplicas disponibles del Deployment durante dos minutos.",
+      "summary": "Monitor de temperatura sin réplicas disponibles"
+    },
+    "alerts": [],
+    "health": "ok",
+    "evaluationTime": 0.000193187,
+    "lastEvaluation": "2026-12-07T07:06:33.810819945Z",
+    "type": "alerting"
+  }
+]

@@ -1,0 +1,7 @@
+NAME                                                    READY   STATUS    RESTARTS   AGE   IP            NODE                   NOMINATED NODE   READINESS GATES
+alertmanager-monitoreo-kube-prometheus-alertmanager-0   2/2     Running   0          34s   10.244.0.10   devops-control-plane   <none>           <none>
+monitoreo-grafana-6f94745858-jfmmb                      3/3     Running   0          38s   10.244.0.9    devops-control-plane   <none>           <none>
+monitoreo-kube-prometheus-operator-55d7f854f6-bzj4b     1/1     Running   0          38s   10.244.0.7    devops-control-plane   <none>           <none>
+monitoreo-kube-state-metrics-7d87fbd458-4wjww           1/1     Running   0          38s   10.244.0.8    devops-control-plane   <none>           <none>
+monitoreo-prometheus-node-exporter-6rb69                1/1     Running   0          38s   172.18.0.2    devops-control-plane   <none>           <none>
+prometheus-monitoreo-kube-prometheus-prometheus-0       2/2     Running   0          34s   10.244.0.11   devops-control-plane   <none>           <none>
