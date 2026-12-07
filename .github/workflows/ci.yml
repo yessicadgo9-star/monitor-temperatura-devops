@@ -1,6 +1,6 @@
+
 name: CI - Monitor de temperatura
 
-# Se ejecuta en cada push y en apertura/actualización de pull requests.
 on:
   push:
   pull_request:
@@ -10,9 +10,29 @@ permissions:
   contents: read
 
 jobs:
-  validar:
+  lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Preparar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Instalar Ruff
+        run: python -m pip install ruff
+
+      - name: Analizar código con Ruff
+        run: ruff check . --output-format=github
+
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
     steps:
       - name: Descargar el código
         uses: actions/checkout@v7
@@ -28,12 +48,32 @@ jobs:
       - name: Comprobar dependencias
         run: python -m pip check
 
-      # Python no genera un ejecutable: compileall comprueba sintaxis y bytecode.
       - name: Validar sintaxis
         run: python -m compileall -q app.py tests
 
       - name: Ejecutar pruebas
         run: python -m pytest -v
 
-      - name: Comprobar construcción Docker
+      - name: Construir imagen Docker
         run: docker build -t monitor-temperatura:ci .
+
+      - name: Escanear imagen con Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
+        with:
+          scan-type: 'image'
+          image-ref: 'monitor-temperatura:ci'
+          format: 'table'
+          output: 'informe-trivy.txt'
+          scanners: 'vuln'
+          severity: 'UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL'
+          exit-code: '0'
+
+      - name: Mostrar resultados de seguridad
+        run: cat informe-trivy.txt
+
+      - name: Guardar informe de seguridad
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-seguridad-trivy
+          path: informe-trivy.txt
+          retention-days: 30
