@@ -77,3 +77,41 @@ jobs:
           name: informe-seguridad-trivy
           path: informe-trivy.txt
           retention-days: 30
+      
+  seguridad-snyk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    if: github.event_name != 'pull_request'
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v7
+
+      - name: Preparar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Instalar Snyk
+        run: npm install -g snyk
+
+      - name: Analizar dependencias con Snyk
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
+          status=0
+          snyk test --file=requirements.txt --package-manager=pip --json-file-output=informe-snyk.json || status=$?
+          if [ "$status" -gt 1 ]; then
+            exit "$status"
+          fi
+
+      - name: Guardar informe Snyk
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-seguridad-snyk
+          path: informe-snyk.json
+          retention-days: 30
+
