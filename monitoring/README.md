@@ -48,6 +48,6 @@ Las mediciones obtenidas durante esta ejecución fueron:
 
 Prometheus registró la alerta `MonitorTemperaturaSinReplicas` con salud `ok`, estado `inactive` y duración configurada de 120 segundos. No se indujo una falla para comprobar una transición a firing ni se enviaron notificaciones externas.
 
-Las evidencias incluyen la [captura del dashboard](../docs/entrega-2/evidencias/14-dashboard-grafana.png), las [métricas consultadas](../docs/entrega-2/evidencias/monitoreo-github/metricas-prometheus.json), el [estado de la alerta](../docs/entrega-2/evidencias/monitoreo-github/alerta-prometheus.json) y la [ejecución exitosa](../docs/entrega-2/evidencias/19-verificacion-monitoreo-exitosa.png). El entorno de GitHub Actions es temporal y puede reproducirse mediante la ejecución manual del workflow.
+Las evidencias incluyen la [captura del dashboard](../evidencias/14-dashboard-grafana.png), las [métricas consultadas](../evidencias/monitoreo-github/metricas-prometheus.json), el [estado de la alerta](../evidencias/monitoreo-github/alerta-prometheus.json) y la [ejecución exitosa](../evidencias/19-verificacion-monitoreo-exitosa.png). El entorno de GitHub Actions es temporal y puede reproducirse mediante la ejecución manual del workflow.
 
 Fuente: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack).
