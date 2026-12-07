@@ -111,14 +111,14 @@ Se preparó una configuración de monitoreo reproducible, incluida en la carpeta
 Los informes técnicos de seguridad se encuentran en los artefactos de GitHub Actions de la ejecución n.º 15 y se conservan como anexos de esta entrega:
 
 - [Informe Snyk (JSON)](../evidencias/informe-snyk.json).
-- [Informe Trivy (TXT)](monitor-temperatura-devops/evidencias/informe-trivy.txt).
-- [CI con Ruff y Trivy](monitor-temperatura-devops/evidencias/08-ci-ruff-trivy.png).
-- [Hallazgos de Snyk en la imagen base](monitor-temperatura-devops/evidencias/09-snyk-resultados-imagen.png).
-- [Recomendaciones de Snyk](monitor-temperatura-devops/evidencias/10-snyk-recomendaciones.png).
-- [Ejecución de CI n.º 15](monitor-temperatura-devops/evidencias/11-ci-seguridad-ejecucion-15.png).
-- [Disponibilidad de Docker](monitor-temperatura-devops/evidencias/12-docker-funcionando.png).
-- [Nodo de Kubernetes en estado Ready](monitor-temperatura-devops/evidencias/13-cluster-kubernetes.png).
-- [Acceso a la configuración inicial de Jenkins](monitor-temperatura-devops/evidencias/14-jenkins-configuracion-inicial.png).
+- [Informe Trivy (TXT)](../evidencias/informe-trivy.txt).
+- [CI con Ruff y Trivy](../evidencias/08-ci-ruff-trivy.png).
+- [Hallazgos de Snyk en la imagen base](../evidencias/09-snyk-resultados-imagen.png).
+- [Recomendaciones de Snyk](../evidencias/10-snyk-recomendaciones.png).
+- [Ejecución de CI n.º 15](../evidencias/11-ci-seguridad-ejecucion-15.png).
+- [Disponibilidad de Docker](../evidencias/12-docker-funcionando.png).
+- [Nodo de Kubernetes en estado Ready](../evidencias/13-cluster-kubernetes.png).
+- [Acceso a la configuración inicial de Jenkins](../evidencias/14-jenkins-configuracion-inicial.png).
 
 Las evidencias describen solamente las etapas realizadas. No se incluyen credenciales ni tokens.
 
