@@ -164,6 +164,11 @@ Los informes técnicos de seguridad se encuentran en los artefactos de GitHub Ac
 
 Las evidencias describen solamente las etapas realizadas. No se incluyen credenciales ni tokens.
 
+### Ejecuciones verificables
+
+- [Integración continua y seguridad — Ejecución 15](https://github.com/yessicadgo9-star/monitor-temperatura-devops/actions/runs/47739301798)
+- [Verificación de monitoreo — Ejecución 1](https://github.com/yessicadgo9-star/monitor-temperatura-devops/actions/runs/47768679429)
+
 ## 8. Reflexión sobre eficiencia operativa
 
 La automatización de pruebas y análisis permite detectar problemas antes de desplegar, disminuyendo la revisión manual y mejorando la trazabilidad. Integrar Ruff, Trivy y Snyk amplió el alcance de la validación respecto de la primera entrega: no solo interesa construir una imagen, sino también conocer sus riesgos. La separación entre CI en GitHub Actions y CD en Jenkins permite especializar cada etapa, aunque implementar un entorno local con recursos limitados requiere gestionar el consumo de memoria y las dependencias entre herramientas.
