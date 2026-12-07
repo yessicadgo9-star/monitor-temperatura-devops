@@ -1,24 +1,31 @@
-# Configuración de monitoreo del laboratorio
+# Monitoreo de la aplicación
 
-**Estado:** configuración preparada; ejecución, datos del dashboard y alertas pendientes de validación.
+## Objetivo
 
-Requiere el clúster Kind `devops`, Kubectl, Helm y el Deployment de la aplicación. Ejecutar desde la raíz del repositorio clonado en Ubuntu:
+La estrategia de monitoreo del proyecto contempla el uso de Prometheus y Grafana para evaluar el comportamiento de la aplicación Monitor de temperatura en un entorno Kubernetes.
 
-```bash
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo update
-helm upgrade --install monitoreo prometheus-community/kube-prometheus-stack --kube-context kind-devops --namespace monitoring --create-namespace -f monitoring/values-lab.yaml --wait --timeout 10m
-kubectl --context kind-devops apply -f monitoring/monitor-temperatura.yaml
-kubectl --context kind-devops -n monitoring get pods
-kubectl --context kind-devops -n monitoring port-forward svc/monitoreo-grafana 3000:80
-```
+## Configuración
 
-Abrir http://localhost:3000 en el navegador. El usuario inicial es `admin`; obtener la contraseña generada en otra terminal, sin incluirla en capturas ni en el repositorio:
+Se seleccionó `kube-prometheus-stack` como mecanismo de integración de las herramientas de monitoreo mediante Helm. La configuración se adaptó a las características y recursos disponibles en el entorno virtual de laboratorio.
 
-```bash
-kubectl --context kind-devops -n monitoring get secret monitoreo-grafana -o jsonpath='{.data.admin-password}' | base64 -d
-```
+Los archivos incluidos en esta carpeta son:
 
-En Grafana buscar el dashboard **Monitor de temperatura - Kubernetes**. Verificar CPU, memoria, pods en ejecución y réplicas disponibles. Revisar que Prometheus tenga datos de kubelet/cAdvisor y kube-state-metrics. La alerta `MonitorTemperaturaSinReplicas` se activa si no hay réplicas disponibles durante dos minutos. No se han configurado canales externos de notificación.
+- `values-lab.yaml`: configuración de Prometheus, Grafana y los recursos asociados.
+- `monitor-temperatura.yaml`: definición del dashboard y regla de alerta.
 
-Fuente de configuración: [kube-prometheus-stack](https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack).
+## Métricas de seguimiento
+
+- Consumo de CPU de la aplicación.
+- Uso de memoria.
+- Cantidad de pods en ejecución.
+- Número de réplicas disponibles.
+
+Adicionalmente, se definió una alerta para identificar la ausencia de réplicas disponibles durante un periodo superior a dos minutos.
+
+## Estado de implementación
+
+Se prepararon los archivos de configuración para la integración del monitoreo con Kubernetes. Su despliegue y la validación de las métricas quedan pendientes de ejecución en el entorno local.
+
+## Referencia técnica
+
+https://github.com/prometheus-community/helm-charts/tree/main/charts/kube-prometheus-stack
