@@ -28,7 +28,8 @@ El límite de 80 °C se utiliza únicamente como ejemplo académico. La aplicaci
 | `Jenkinsfile` | Pipeline de entrega continua a Kubernetes. |
 | `k8s/monitor-temperatura.yaml` | Namespace, Deployment y Service de la aplicación. |
 | `monitoring/` | Configuración de Prometheus, Grafana, dashboard y regla de alerta. |
-| `docs/entrega-2/` | Informe técnico y evidencias de la segunda entrega. |
+| `docs/` | Documentación técnica e informes de las entregas. |
+| `evidencias/` | Capturas y resultados de integración, seguridad, despliegue y monitoreo. |
 | `.gitignore` | Exclusión de archivos locales del control de versiones. |
 
 ## Ejecución local
