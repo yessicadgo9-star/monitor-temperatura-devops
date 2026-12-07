@@ -3,7 +3,8 @@
 **Estudiante:** Yessica Alexandra Delgado Galindo  
 **Asignatura:** Fundamentos de DevOps  
 **Proyecto:** Monitor de temperatura  
-**Fecha:** 6 de diciembre de 2026  
+**Fecha de entrega inicial:** 6 de diciembre de 2026  
+**Actualización de resultados:** 7 de diciembre de 2026  
 **Repositorio:** <https://github.com/yessicadgo9-star/monitor-temperatura-devops>
 
 ## 1. Objetivo y alcance
@@ -29,12 +30,15 @@ flowchart TD
     I --> J[Kind: carga de imagen]
     J --> K[Kubernetes: Deployment y Service]
     K --> L[Verificación de disponibilidad]
-    K --> M[Prometheus y Grafana: monitoreo previsto]
+    K --> M[Prometheus y Grafana: monitoreo local]
+    G --> N[GitHub Actions: verificación complementaria de monitoreo]
+    N --> O[Clúster temporal: Prometheus y Grafana]
+    O --> P[Consulta de métricas, regla y captura del dashboard]
 ```
 
 **CI implementada y ejecutada:** GitHub Actions utiliza el workflow `.github/workflows/ci.yml`. En la primera entrega se validaron las dependencias, sintaxis, pruebas unitarias y la construcción Docker. En la segunda se añadieron lint con Ruff, escaneo de imagen con Trivy y análisis de dependencias con Snyk. La ejecución n.º 15, correspondiente al commit `a250fea`, finalizó en estado *Success* en 34 segundos, con los trabajos `lint`, `validar` y `seguridad-snyk` y los artefactos `informe-seguridad-snyk` e `informe-seguridad-trivy`.
 
-**CD local:** Jenkins es la herramienta elegida para ejecutar el flujo descrito en `Jenkinsfile`. Se preparó la configuración para clonar el repositorio, construir una imagen con una etiqueta asociada a la compilación y al commit, cargarla en Kind, aplicar los manifiestos y comprobar la disponibilidad de la aplicación. El entorno emplea un clúster de un nodo, por lo cual no necesita publicar la imagen en un registro externo para la demostración. La ejecución de CD se reportará según el resultado real obtenido en Jenkins; no se considera validada únicamente por contar con el archivo de configuración.
+**CD local:** Jenkins ejecuta el pipeline definido en `Jenkinsfile`: clona el repositorio, construye una imagen con una etiqueta asociada al número de compilación y al commit, carga la imagen en Kind, aplica los manifiestos y verifica la disponibilidad. La primera ejecución quedó en espera por la etiqueta de agente `linux-docker`; se ajustó el pipeline para trabajar con el agente local disponible. El segundo intento se reportó como exitoso durante el laboratorio. Se confirmó el Deployment mediante la consulta del pod y el Service en Kubernetes. En el conjunto de capturas conservado se incluye el primer intento de Jenkins y la verificación posterior del despliegue; no se cuenta con la captura de consola del resultado SUCCESS del segundo intento. El CD se inició manualmente, sin un enlace automático desde el CI. Para esta demostración no se requirió publicar la imagen en Docker Hub.
 
 ## 3. Herramientas y justificación
 
@@ -49,7 +53,7 @@ flowchart TD
 | Docker | Construcción de una imagen portable y reproducible de la aplicación. |
 | Jenkins | Orquestación del pipeline de entrega continua local. |
 | Kind y Kubernetes | Entorno de despliegue local con mecanismos de replicación, comprobación de estado y exposición del servicio. |
-| Prometheus y Grafana | Herramientas seleccionadas para recopilar y visualizar métricas operativas, respectivamente. |
+| Prometheus y Grafana | Herramientas instaladas para recopilar y visualizar métricas operativas, respectivamente. |
 
 ## 4. Informe de seguridad
 
@@ -87,13 +91,34 @@ Las diferencias frente a Snyk no constituyen una contradicción; las herramienta
 
 El entorno se preparó en VirtualBox con Ubuntu 24.04.5 LTS, Docker y Java. Se utilizó Jenkins LTS mediante su archivo WAR oficial tras presentarse problemas de validación del repositorio APT. La consola de Jenkins confirmó el arranque del servidor. Se instaló Kind y Kubectl; la consulta del clúster `kind-devops` mostró el nodo `devops-control-plane` en estado `Ready` (Kubernetes v1.37.0).
 
-El diseño del despliegue considera un namespace `devops`, un Deployment de una réplica, límites y solicitudes de recursos, comprobaciones TCP de disponibilidad y un Service ClusterIP que dirige el puerto 80 al puerto 8080 de la aplicación. La imagen local se carga desde Docker al clúster Kind antes de aplicar la configuración. Se debe distinguir entre la disponibilidad del nodo y la ejecución real del despliegue de la aplicación.
+El diseño del despliegue considera un namespace `devops`, un Deployment de una réplica, límites y solicitudes de recursos, comprobaciones TCP de disponibilidad y un Service ClusterIP que dirige el puerto 80 al puerto 8080 de la aplicación. La imagen local se carga desde Docker al clúster Kind antes de aplicar la configuración. Se comprobó el despliegue real tras el reinicio del sistema: el pod del monitor aparecía en estado `1/1 Running` y el Service `monitor-temperatura` tenía puerto `80/TCP` en el namespace `devops`.
 
 ## 6. Monitoreo
 
-Se preparó una configuración de monitoreo reproducible, incluida en la carpeta [monitoring](../../monitoring/README.md), mediante el chart kube-prometheus-stack de Helm. Prometheus recopilará métricas de Kubernetes y Grafana las visualizará. La configuración incluye un dashboard específico y una regla de alerta; su despliegue y funcionamiento requieren validación. Las métricas prioritarias son consumo de CPU y memoria de los contenedores, pods en ejecución y réplicas disponibles del Deployment. Una alerta recomendada consiste en detectar cuando el número de réplicas disponibles del monitor de temperatura es inferior a uno durante un periodo sostenido.
+Mediante Helm 4.3.2 se instaló el chart kube-prometheus-stack con el nombre de release `monitoreo` y namespace `monitoring`, utilizando la configuración incluida en [monitoring](../../monitoring/README.md). Se observaron los seis pods de monitoreo en estado Running: Prometheus (2/2), Grafana (3/3), Alertmanager (2/2), Prometheus Operator (1/1), kube-state-metrics (1/1) y Node Exporter (1/1).
 
-**Alcance confirmado a la fecha de esta versión del informe:** todavía no se cuenta con evidencia comprobada de la ejecución de Prometheus, Grafana ni de un dashboard activo. El monitoreo permanece como actividad pendiente de validación. No se incluyen capturas simuladas ni valores de métricas inventados.
+Se aplicó el archivo `monitoring/monitor-temperatura.yaml`, que creó el ConfigMap `dashboard-monitor-temperatura` y la PrometheusRule `monitor-temperatura-alertas`. El dashboard define consumo de CPU, memoria, pods en ejecución y réplicas disponibles. La alerta `MonitorTemperaturaSinReplicas` evalúa la ausencia de réplicas durante dos minutos. No se configuraron notificaciones externas.
+
+El reenvío local de Grafana en el puerto 3000 se habilitó correctamente. Sin embargo, los bloqueos recurrentes de VirtualBox, incluidos mensajes de watchdog de bloqueo de CPU, impidieron completar el acceso al navegador y capturar el dashboard local. Para continuar se agregó el workflow manual `.github/workflows/monitoreo.yml`, que reproduce el despliegue en un clúster Kind temporal de GitHub Actions y está diseñado para validar datos reales de Prometheus, la regla y la captura del dashboard. No sustituye la ejecución del CD local con Jenkins.
+
+### 6.1. Verificación complementaria del monitoreo
+
+La ejecución n.º 1 del workflow Verificación de monitoreo Kubernetes, asociada al commit `2f74112` de la rama main, finalizó en estado Success en 4 minutos. El ejecutor desplegó la aplicación en un clúster Kind temporal, levantó los seis pods de monitoreo sin reinicios y consultó Prometheus. El dashboard de Grafana se abrió y se capturó automáticamente desde el navegador. La captura presenta gráficas de CPU y memoria y los indicadores de pods y réplicas disponibles.
+
+| Métrica | Resultado registrado |
+|---|---:|
+| Uso de CPU | 0,0000996 núcleos |
+| Memoria del contenedor | 26.361.856 bytes (25,14 MiB) |
+| Pods en ejecución | 1 |
+| Réplicas disponibles | 1 |
+
+Los valores corresponden a una medición puntual durante la ejecución, no a una prueba de carga ni a una caracterización del comportamiento bajo demanda elevada.
+
+La consulta de reglas de Prometheus registró `MonitorTemperaturaSinReplicas` con estado `inactive`, salud `ok`, severidad `warning` y duración de 120 segundos. El estado inactivo es coherente con la disponibilidad de una réplica. Se verificó la carga y evaluación de la regla, sin inducir una falla para comprobar el cambio a firing. No se configuraron canales de notificación externos.
+
+![Dashboard de Grafana con métricas registradas en la ejecución n.º 1](evidencias/14-dashboard-grafana.png)
+
+El clúster del ejecutor de GitHub Actions es temporal y se elimina al finalizar el trabajo. El resultado se conserva mediante capturas e informes, no como un enlace a un dashboard permanentemente disponible.
 
 ## 7. Evidencias y estado de cumplimiento
 
@@ -103,22 +128,39 @@ Se preparó una configuración de monitoreo reproducible, incluida en la carpeta
 | Ruff y Trivy | Ejecutados | Pipeline y artefacto de Trivy. |
 | Snyk | Ejecutado | Artefacto JSON y revisión de la imagen base en Snyk web. |
 | Docker | Servicio accesible desde Ubuntu con usuario autorizado | Salida de `docker ps`. |
-| Jenkins | Servidor iniciado | Mensaje de consola `Jenkins is fully up and running`; no publicar captura con contraseña inicial. |
+| Jenkins | Servidor iniciado y segundo intento de CD reportado como exitoso | Captura de configuración inicial y primer intento; despliegue verificado en Kubernetes. No se conserva captura de la consola SUCCESS del segundo intento. |
 | Kubernetes | Clúster operativo | `kubectl --context kind-devops get nodes`, nodo `Ready`. |
-| Pipeline CD y aplicación desplegada | Pendientes de confirmar ejecución | Resultado de Jenkins y salida de despliegue, únicamente cuando se obtengan. |
-| Dashboard Prometheus/Grafana | Pendiente de confirmar | Captura real del dashboard, cuando esté operativo. |
+| Pipeline CD y aplicación desplegada | Despliegue confirmado | Pod 1/1 Running y Service ClusterIP. |
+| Prometheus, Grafana y Alertmanager | Instalados y activos en el clúster local | Pods en estado Running. |
+| Dashboard y regla de alerta | Configurados y verificados en el ejecutor temporal | Captura del dashboard, consultas y regla registrada con salud ok. |
+| Visualización de métricas | Verificada | Workflow n.º 1 exitoso, paneles de Grafana y resultados JSON de Prometheus. |
 
 Los informes técnicos de seguridad se encuentran en los artefactos de GitHub Actions de la ejecución n.º 15 y se conservan como anexos de esta entrega:
 
-- [Informe Snyk (JSON)](../evidencias/informe-snyk.json).
-- [Informe Trivy (TXT)](../evidencias/informe-trivy.txt).
-- [CI con Ruff y Trivy](../evidencias/08-ci-ruff-trivy.png).
-- [Hallazgos de Snyk en la imagen base](../evidencias/09-snyk-resultados-imagen.png).
-- [Recomendaciones de Snyk](../evidencias/10-snyk-recomendaciones.png).
-- [Ejecución de CI n.º 15](../evidencias/11-ci-seguridad-ejecucion-15.png).
-- [Disponibilidad de Docker](../evidencias/12-docker-funcionando.png).
-- [Nodo de Kubernetes en estado Ready](../evidencias/13-cluster-kubernetes.png).
-- [Acceso a la configuración inicial de Jenkins](../evidencias/14-jenkins-configuracion-inicial.png).
+- [Informe Snyk (JSON)](evidencias/informe-snyk.json).
+- [Informe Trivy (TXT)](evidencias/informe-trivy.txt).
+- [CI con Ruff y Trivy](evidencias/05-ci-ruff-trivy.png).
+- [Hallazgos de Snyk en la imagen base](evidencias/06-snyk-resultados-imagen.png).
+- [Recomendaciones de Snyk](evidencias/07-snyk-recomendaciones.png).
+- [Ejecución de CI n.º 15](evidencias/08-ci-seguridad-ejecucion-15.png).
+- [Disponibilidad de Docker](evidencias/09-docker-funcionando.png).
+- [Nodo de Kubernetes en estado Ready](evidencias/10-cluster-kubernetes.png).
+- [Acceso a la configuración inicial de Jenkins](evidencias/11-jenkins-configuracion-inicial.png).
+
+- [Primer intento del pipeline local de Jenkins](evidencias/12-jenkins-intento-inicial.png).
+- [Despliegue de la aplicación en Kubernetes](evidencias/13-despliegue-kubernetes.png).
+- [Dashboard de Grafana](evidencias/14-dashboard-grafana.png).
+- [Pods de monitoreo activos](evidencias/15-monitoreo-kubernetes.png).
+- [Creación del dashboard y regla de alerta](evidencias/16-dashboard-regla-creados.png).
+- [Reenvío del puerto local de Grafana](evidencias/17-acceso-grafana-local.png).
+- [Bloqueo del entorno virtual](evidencias/18-bloqueo-virtualbox.png).
+- [Ejecución exitosa de verificación de monitoreo](evidencias/19-verificacion-monitoreo-exitosa.png).
+- [Despliegue en el clúster temporal](evidencias/monitoreo-github/despliegue.txt).
+- [Pods del clúster de monitoreo temporal](evidencias/monitoreo-github/pods-monitoreo.txt).
+- [Estado final de pods y servicios](evidencias/monitoreo-github/estado-final.txt).
+- [Consultas y resultados de Prometheus](evidencias/monitoreo-github/metricas-prometheus.json).
+- [Regla aplicada en Kubernetes](evidencias/monitoreo-github/regla-configurada.yaml).
+- [Estado de la alerta en Prometheus](evidencias/monitoreo-github/alerta-prometheus.json).
 
 Las evidencias describen solamente las etapas realizadas. No se incluyen credenciales ni tokens.
 
@@ -126,4 +168,7 @@ Las evidencias describen solamente las etapas realizadas. No se incluyen credenc
 
 La automatización de pruebas y análisis permite detectar problemas antes de desplegar, disminuyendo la revisión manual y mejorando la trazabilidad. Integrar Ruff, Trivy y Snyk amplió el alcance de la validación respecto de la primera entrega: no solo interesa construir una imagen, sino también conocer sus riesgos. La separación entre CI en GitHub Actions y CD en Jenkins permite especializar cada etapa, aunque implementar un entorno local con recursos limitados requiere gestionar el consumo de memoria y las dependencias entre herramientas.
 
-La principal dificultad de este laboratorio fue la preparación del entorno en Windows y VirtualBox. Los inconvenientes de WSL, la instalación de Ubuntu y la configuración de Jenkins evidenciaron la importancia de contar con entornos reproducibles, documentación de instalación y una estrategia de recuperación. La instrumentación de métricas y alertas es el paso siguiente para cerrar el ciclo de retroalimentación operacional. Se mantiene un registro explícito de lo efectivamente ejecutado y de lo que falta verificar, con el fin de conservar la rigurosidad y transparencia de la entrega.
+La principal dificultad de este laboratorio fue la preparación del entorno en Windows y VirtualBox. Los inconvenientes de WSL, la instalación de Ubuntu y la configuración de Jenkins evidenciaron la importancia de contar con entornos reproducibles, documentación de instalación y una estrategia de recuperación. La instrumentación de métricas y alertas permitió incorporar un mecanismo de observabilidad. La limitación de memoria del equipo (8 GB de RAM total) y los bloqueos del entorno virtual motivaron el uso de un ejecutor temporal de GitHub Actions. La verificación complementaria terminó en cuatro minutos y generó evidencias de forma automática. Este cambio permitió completar la validación sin reinstalar herramientas ni repetir los bloqueos del equipo. La experiencia resalta la importancia de documentar los resultados, reproducir entornos y diferenciar la disponibilidad de una herramienta de la validación de su funcionamiento. Como trabajo futuro, queda automatizar el inicio de Jenkins después del CI y probar el disparo de alertas ante una falla controlada.
+
+
+SonarQube no fue ejecutado; la evidencia de análisis de seguridad corresponde a Ruff, Trivy y Snyk.
