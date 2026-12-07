@@ -95,7 +95,7 @@ El diseño del despliegue considera un namespace `devops`, un Deployment de una 
 
 ## 6. Monitoreo
 
-Mediante Helm 4.3.2 se instaló el chart kube-prometheus-stack con el nombre de release `monitoreo` y namespace `monitoring`, utilizando la configuración incluida en [monitoring](../../monitoring/README.md). Se observaron los seis pods de monitoreo en estado Running: Prometheus (2/2), Grafana (3/3), Alertmanager (2/2), Prometheus Operator (1/1), kube-state-metrics (1/1) y Node Exporter (1/1).
+Mediante Helm 4.3.2 se instaló el chart kube-prometheus-stack con el nombre de release `monitoreo` y namespace `monitoring`, utilizando la configuración incluida en [monitoring](../monitoring/README.md). Se observaron los seis pods de monitoreo en estado Running: Prometheus (2/2), Grafana (3/3), Alertmanager (2/2), Prometheus Operator (1/1), kube-state-metrics (1/1) y Node Exporter (1/1).
 
 Se aplicó el archivo `monitoring/monitor-temperatura.yaml`, que creó el ConfigMap `dashboard-monitor-temperatura` y la PrometheusRule `monitor-temperatura-alertas`. El dashboard define consumo de CPU, memoria, pods en ejecución y réplicas disponibles. La alerta `MonitorTemperaturaSinReplicas` evalúa la ausencia de réplicas durante dos minutos. No se configuraron notificaciones externas.
 
