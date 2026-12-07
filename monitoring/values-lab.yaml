@@ -1,0 +1,37 @@
+# Valores para un clúster Kind local con recursos limitados.
+grafana:
+  enabled: true
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+    datasources:
+      defaultDatasourceEnabled: true
+      uid: prometheus
+  resources:
+    requests:
+      cpu: 50m
+      memory: 96Mi
+prometheus:
+  enabled: true
+  prometheusSpec:
+    retention: 2h
+    scrapeInterval: 30s
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 20m
+        memory: 32Mi
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
