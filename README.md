@@ -82,10 +82,10 @@ Se instaló kube-prometheus-stack en el namespace `monitoring` mediante Helm. Se
 
 La máquina virtual presentó bloqueos recurrentes al intentar acceder al dashboard. Para completar la verificación se incorporó un workflow manual que reproduce el despliegue en un clúster temporal de GitHub Actions y genera evidencias de las métricas y del dashboard. Esta verificación es complementaria a la ejecución del CD en Jenkins y no reemplaza dicho pipeline. La ejecución n.º 1 del workflow, correspondiente al commit `2f74112`, finalizó satisfactoriamente en 4 minutos. Prometheus obtuvo métricas de CPU y memoria; Grafana mostró un pod en ejecución y una réplica disponible. La regla de alerta se encontraba registrada, con estado `inactive` y salud `ok`, coherente con el estado normal del Deployment.
 
-La captura real del [dashboard de Grafana](docs/entrega-2/evidencias/14-dashboard-grafana.png) y los [resultados de Prometheus](docs/entrega-2/evidencias/monitoreo-github/metricas-prometheus.json) documentan la ejecución. El clúster de GitHub Actions es temporal; el dashboard no permanece accesible al finalizar la ejecución, pero sus evidencias se conservan en el repositorio.
+La captura real del [dashboard de Grafana](evidencias/14-dashboard-grafana.png) y los [resultados de Prometheus](evidencias/monitoreo-github/metricas-prometheus.json) documentan la ejecución. El clúster de GitHub Actions es temporal; el dashboard no permanece accesible al finalizar la ejecución, pero sus evidencias se conservan en el repositorio.
 
 ## Resultados y documentación
 
-El detalle de las etapas, los hallazgos de seguridad, las limitaciones del entorno y las evidencias se encuentra en el [informe técnico de la segunda entrega](docs/entrega-2/informe-entrega-2.md). La configuración de monitoreo se describe en [monitoring/README.md](monitoring/README.md).
+El detalle de las etapas, los hallazgos de seguridad, las limitaciones del entorno y las evidencias se encuentra en el [informe técnico de la segunda entrega](docs/informe-entrega-2.md). La configuración de monitoreo se describe en [monitoring/README.md](monitoring/README.md).
 
 SonarQube no fue ejecutado. El análisis de seguridad se realizó con Ruff, Trivy y Snyk; la rúbrica admite SonarQube y/o Snyk.
