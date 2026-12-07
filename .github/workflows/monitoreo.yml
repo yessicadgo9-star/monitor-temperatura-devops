@@ -1,0 +1,152 @@
+name: Verificación de monitoreo Kubernetes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitoreo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v7
+
+      - name: Preparar el clúster y desplegar la aplicación
+        run: |
+          mkdir -p evidencias-monitoreo
+          kind create cluster --name devops --wait 120s
+          docker build -t monitor-temperatura:lab .
+          kind load docker-image monitor-temperatura:lab --name devops
+          kubectl apply -f k8s/monitor-temperatura.yaml
+          kubectl -n devops rollout status deployment/monitor-temperatura --timeout=180s
+          kubectl -n devops get deployments,pods,services -o wide | tee evidencias-monitoreo/despliegue.txt
+
+      - name: Instalar Prometheus y Grafana
+        run: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+          helm upgrade --install monitoreo prometheus-community/kube-prometheus-stack \
+            -n monitoring --create-namespace -f monitoring/values-lab.yaml \
+            --wait --timeout 10m
+          kubectl apply -f monitoring/monitor-temperatura.yaml
+          for workload in prometheus-monitoreo-kube-prometheus-prometheus alertmanager-monitoreo-kube-prometheus-alertmanager; do
+            for intento in $(seq 1 30); do
+              if kubectl -n monitoring get statefulset "$workload" >/dev/null 2>&1; then break; fi
+              sleep 5
+            done
+            kubectl -n monitoring rollout status statefulset/"$workload" --timeout=240s
+          done
+          kubectl -n monitoring rollout status deployment/monitoreo-grafana --timeout=240s
+          kubectl -n monitoring get pods -o wide | tee evidencias-monitoreo/pods-monitoreo.txt
+          kubectl -n monitoring get prometheusrule monitor-temperatura-alertas -o yaml > evidencias-monitoreo/regla-configurada.yaml
+
+      - name: Preparar captura automatizada
+        run: |
+          python3 -m venv /tmp/venv-monitoreo
+          /tmp/venv-monitoreo/bin/pip install playwright
+
+      - name: Verificar métricas y capturar el dashboard de Grafana
+        run: |
+          set -euo pipefail
+          kubectl -n monitoring port-forward svc/monitoreo-grafana 3000:80 > /tmp/grafana-forward.log 2>&1 &
+          GRAFANA_PID=$!
+          kubectl -n monitoring port-forward svc/monitoreo-kube-prometheus-prometheus 9090:9090 > /tmp/prometheus-forward.log 2>&1 &
+          PROMETHEUS_PID=$!
+          trap 'kill "$GRAFANA_PID" "$PROMETHEUS_PID" 2>/dev/null || true' EXIT
+          export GRAFANA_PASSWORD="$(kubectl -n monitoring get secret monitoreo-grafana -o jsonpath='{.data.admin-password}' | base64 -d)"
+          test -n "$GRAFANA_PASSWORD"
+          echo "::add-mask::$GRAFANA_PASSWORD"
+          /tmp/venv-monitoreo/bin/python - <<'PY'
+          import base64, json, os, re, time, urllib.parse, urllib.request
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+
+          out = Path("evidencias-monitoreo")
+          grafana = "http://127.0.0.1:3000"
+          prometheus = "http://127.0.0.1:9090"
+          password = os.environ["GRAFANA_PASSWORD"]
+          auth = base64.b64encode(("admin:" + password).encode()).decode()
+          uid = "monitor-temperatura-devops"
+
+          def get_json(url, authenticated=False):
+              headers = {"Authorization": "Basic " + auth} if authenticated else {}
+              request = urllib.request.Request(url, headers=headers)
+              with urllib.request.urlopen(request, timeout=10) as response:
+                  return json.load(response)
+
+          queries = {
+              "cpu_nucleos": 'sum(rate(container_cpu_usage_seconds_total{namespace="devops",container="monitor-temperatura"}[2m]))',
+              "memoria_bytes": 'sum(container_memory_working_set_bytes{namespace="devops",container="monitor-temperatura"})',
+              "pods_running": 'sum(kube_pod_status_phase{namespace="devops",phase="Running"} == 1)',
+              "replicas_disponibles": 'sum(kube_deployment_status_replicas_available{namespace="devops",deployment="monitor-temperatura"})',
+          }
+
+          deadline = time.monotonic() + 300
+          while True:
+              try:
+                  dashboard = get_json(grafana + "/api/dashboards/uid/" + uid, True)
+                  assert dashboard["dashboard"]["uid"] == uid
+                  datasource = get_json(grafana + "/api/datasources/uid/prometheus", True)
+                  assert datasource["type"] == "prometheus"
+                  results = {}
+                  for name, expression in queries.items():
+                      data = get_json(prometheus + "/api/v1/query?" + urllib.parse.urlencode({"query": expression}))
+                      assert data["status"] == "success" and data["data"]["result"], name
+                      results[name] = {"consulta": expression, "resultado": data["data"]["result"]}
+                  assert float(results["pods_running"]["resultado"][0]["value"][1]) >= 1
+                  assert float(results["replicas_disponibles"]["resultado"][0]["value"][1]) >= 1
+                  rules = get_json(prometheus + "/api/v1/rules")
+                  matching = [rule for group in rules["data"]["groups"] for rule in group["rules"]
+                              if rule.get("name") == "MonitorTemperaturaSinReplicas"]
+                  assert matching, "La alerta todavía no está cargada"
+                  break
+              except Exception as exc:
+                  if time.monotonic() >= deadline:
+                      raise RuntimeError("No fue posible verificar todas las métricas y la alerta") from exc
+                  print("Esperando datos reales de Prometheus y aprovisionamiento de Grafana...", flush=True)
+                  time.sleep(10)
+
+          (out / "metricas-prometheus.json").write_text(json.dumps(results, indent=2, ensure_ascii=False))
+          (out / "alerta-prometheus.json").write_text(json.dumps(matching, indent=2, ensure_ascii=False))
+          print("Métricas verificadas y regla de alerta registrada.")
+
+          with sync_playwright() as playwright:
+              browser = playwright.chromium.launch(channel="chrome", headless=True)
+              page = browser.new_page(viewport={"width": 1600, "height": 1150}, device_scale_factor=1)
+              page.goto(grafana + "/login", wait_until="domcontentloaded")
+              page.locator('input[name="user"], input[autocomplete="username"]').first.fill("admin")
+              page.locator('input[type="password"]').first.fill(password)
+              page.get_by_role("button", name=re.compile(r"log in|sign in", re.I)).first.click()
+              page.wait_for_url(lambda url: "/login" not in url, timeout=60000)
+              if "/password" in page.url:
+                  skip = page.get_by_role("button", name=re.compile("skip", re.I))
+                  if skip.count():
+                      skip.first.click()
+              page.goto(grafana + "/d/" + uid + "/monitor-de-temperatura-kubernetes?orgId=1&from=now-10m&to=now", wait_until="domcontentloaded")
+              for title in ["CPU de la aplicación", "Memoria de la aplicación", "Pods en ejecución", "Réplicas disponibles"]:
+                  page.get_by_text(title, exact=True).first.wait_for(state="visible", timeout=60000)
+              page.wait_for_timeout(15000)
+              if page.get_by_text("No data", exact=True).count() and page.get_by_text("No data", exact=True).first.is_visible():
+                  raise RuntimeError("El dashboard incluye un panel sin datos")
+              page.screenshot(path=str(out / "14-dashboard-grafana.png"), full_page=True)
+              browser.close()
+          print("Captura real de Grafana guardada.")
+          PY
+
+      - name: Registrar estado del monitoreo
+        if: always()
+        run: |
+          mkdir -p evidencias-monitoreo
+          kubectl -n monitoring get pods,services -o wide > evidencias-monitoreo/estado-final.txt 2>&1 || true
+
+      - name: Guardar evidencias del monitoreo
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: evidencias-monitoreo
+          path: evidencias-monitoreo/
+          if-no-files-found: warn
+          retention-days: 30
