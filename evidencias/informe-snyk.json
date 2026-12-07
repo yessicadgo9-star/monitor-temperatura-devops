@@ -1,0 +1,31 @@
+{
+  "dependencyCount": 8,
+  "displayTargetFile": "requirements.txt",
+  "filesystemPolicy": false,
+  "filtered": {
+    "ignore": [],
+    "patch": []
+  },
+  "hasUnknownVersions": false,
+  "ignoreSettings": {
+    "adminOnly": false,
+    "autoApproveIgnores": false,
+    "disregardFilesystemIgnores": false,
+    "reasonRequired": false
+  },
+  "isPrivate": true,
+  "licensesPolicy": {
+    "orgLicenseRules": null,
+    "severities": null
+  },
+  "ok": true,
+  "org": "aa8910e2-7f1c-4427-8a00-a11d4bb9dcca",
+  "packageManager": "pip",
+  "path": "/home/runner/work/monitor-temperatura-devops/monitor-temperatura-devops",
+  "policy": "",
+  "projectName": "monitor-temperatura-devops",
+  "summary": "No known vulnerabilities",
+  "targetFile": "",
+  "uniqueCount": 0,
+  "vulnerabilities": []
+}
