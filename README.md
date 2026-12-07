@@ -1,107 +1,91 @@
 # Monitor de temperatura — Laboratorio DevOps
 
-Este proyecto corresponde a la actividad 3 de Fundamentos de DevOps. Consiste en una aplicación web sencilla para ingresar una temperatura e indicar si se encuentra en estado normal o de alerta.
+Este proyecto corresponde al laboratorio técnico de Fundamentos de DevOps. Consiste en una aplicación web sencilla que clasifica una temperatura en estado normal o de alerta. Elegí este ejemplo por su relación con mi formación en ingeniería en automatización.
 
-Elegí este ejemplo por su relación con mi formación en ingeniería en automatización. El objetivo del laboratorio es aprender a validar el código automáticamente con GitHub Actions y definir las etapas de entrega con Jenkins.
+El objetivo de la segunda entrega es implementar la integración y entrega continua de la aplicación, incorporar análisis de seguridad y desplegarla en Kubernetes con monitoreo.
 
 ## Funcionamiento de la aplicación
 
 La aplicación está desarrollada en Python con Flask.
 
-- Si la temperatura es menor de 80 °C, muestra el estado NORMAL.
-- Si la temperatura es igual o mayor de 80 °C, muestra el estado ALERTA.
-- Si el dato está vacío o no es un número válido y finito, muestra un error.
+- Temperatura menor de 80 °C: estado NORMAL.
+- Temperatura igual o mayor de 80 °C: estado ALERTA.
+- Una entrada vacía o que no sea un número válido y finito genera un error.
 - La ruta `/health` permite comprobar que la aplicación responde.
 
-El límite de 80 °C se utiliza únicamente como ejemplo académico. La aplicación recibe los datos mediante un formulario; no está conectada a sensores ni controla equipos.
+El límite de 80 °C se utiliza únicamente como ejemplo académico. La aplicación recibe datos por medio de un formulario; no está conectada a sensores ni controla equipos.
 
-## Archivos principales
+## Estructura del repositorio
 
 | Archivo o carpeta | Función |
 | --- | --- |
-| `app.py` | Contiene la lógica de la aplicación. |
-| `templates/` | Contiene la página del formulario. |
-| `tests/` | Contiene las pruebas automatizadas. |
-| `requirements.txt` | Define las dependencias de la aplicación. |
-| `requirements-dev.txt` | Incluye las dependencias para ejecutar las pruebas. |
-| `pytest.ini` | Configura la búsqueda de pruebas. |
-| `.github/workflows/ci.yml` | Define la integración continua con GitHub Actions. |
-| `Dockerfile` | Define cómo construir la imagen de la aplicación. |
-| `Jenkinsfile` | Define las etapas de entrega continua con Jenkins. |
-| `.gitignore` | Excluye archivos locales del control de versiones. |
-| `.dockerignore` | Excluye archivos innecesarios de la construcción Docker. |
+| `app.py`, `templates/` | Lógica y página web de la aplicación. |
+| `tests/`, `pytest.ini` | Pruebas automatizadas. |
+| `requirements.txt`, `requirements-dev.txt` | Dependencias de ejecución y desarrollo. |
+| `.github/workflows/ci.yml` | Integración continua y análisis de seguridad. |
+| `.github/workflows/monitoreo.yml` | Verificación complementaria del monitoreo en un ejecutor de GitHub Actions. |
+| `Dockerfile`, `.dockerignore` | Construcción de la imagen Docker. |
+| `Jenkinsfile` | Pipeline de entrega continua a Kubernetes. |
+| `k8s/monitor-temperatura.yaml` | Namespace, Deployment y Service de la aplicación. |
+| `monitoring/` | Configuración de Prometheus, Grafana, dashboard y regla de alerta. |
+| `docs/entrega-2/` | Informe técnico y evidencias de la segunda entrega. |
+| `.gitignore` | Exclusión de archivos locales del control de versiones. |
 
 ## Ejecución local
 
-Se necesita Python 3.12. Desde una terminal, dentro de la carpeta del proyecto, se crea un entorno virtual:
+Se requiere Python 3.12. Desde la raíz del proyecto:
 
 ```bash
 python -m venv .venv
 ```
 
-En Windows, usando la terminal CMD, se activa con:
+Activación en Windows (CMD):
 
 ```bat
 .venv\Scripts\activate.bat
 ```
 
-Después se instalan las dependencias y se inicia la aplicación:
+Activación en Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Instalación y ejecución:
 
 ```bash
 python -m pip install -r requirements-dev.txt
 python app.py
 ```
 
-La aplicación se abre en el navegador en:
-
-http://127.0.0.1:5000
-
-Para detenerla, se presiona Ctrl + C en la terminal.
-
-## Pruebas automatizadas
-
-Las pruebas se ejecutan con:
+La aplicación se encuentra en http://127.0.0.1:5000. Las pruebas se ejecutan con:
 
 ```bash
 python -m pytest -v
 ```
 
-Se revisa que el formulario cargue, que la ruta de estado responda y que las temperaturas se clasifiquen correctamente. También se comprueba el rechazo de entradas inválidas y el comportamiento en el límite de 80 °C.
+## Integración continua (CI) y seguridad
 
-En la ejecución de GitHub Actions correspondiente al commit `1e1d863`, las 15 pruebas finalizaron correctamente.
+GitHub Actions ejecuta el workflow ante push, pull request o ejecución manual. Se comprueba la instalación de dependencias, la sintaxis, las pruebas unitarias y la construcción de la imagen Docker. Se incorporaron Ruff para lint, Trivy para analizar la imagen y Snyk para el análisis de dependencias, atendiendo las dos observaciones de la primera entrega.
 
-## Integración continua con GitHub Actions
+La ejecución n.º 15 del CI terminó satisfactoriamente y produjo dos informes de seguridad. El resultado de los escáneres es diagnóstico: la existencia de un pipeline exitoso no significa que la imagen esté libre de vulnerabilidades.
 
-El flujo se activa cuando se realiza un push o un pull request. También permite iniciarlo manualmente.
+## Entrega continua (CD) con Jenkins
 
-Las etapas son:
+El pipeline de Jenkins obtiene el código del repositorio, construye la imagen Docker con una etiqueta asociada al commit y número de ejecución, la carga en el clúster Kind `devops`, aplica el Deployment y el Service y comprueba la disponibilidad de la aplicación.
 
-1. Descargar el código del repositorio.
-2. Preparar Python 3.12.
-3. Instalar las dependencias.
-4. Comprobar la compatibilidad de las dependencias instaladas.
-5. Validar la sintaxis del código.
-6. Ejecutar las pruebas.
-7. Comprobar la construcción de la imagen Docker.
+La ejecución del pipeline se realizó en el entorno local Ubuntu/VirtualBox. El segundo intento del pipeline se reportó como exitoso y se comprobó que la aplicación quedaba en estado `1/1 Running` y que su servicio interno estaba disponible en Kubernetes. El inicio del CD se realiza manualmente; no se ha configurado un disparador automático desde GitHub Actions. No se requiere publicar la imagen en Docker Hub en este laboratorio local.
 
-Esto permite detectar errores antes de continuar con la entrega de la aplicación. La construcción Docker en este flujo no publica la imagen ni despliega la aplicación.
+## Monitoreo
 
-## Entrega continua con Jenkins
+Se instaló kube-prometheus-stack en el namespace `monitoring` mediante Helm. Se verificaron los pods de Prometheus, Grafana, Alertmanager y los exportadores en ejecución. La configuración del proyecto incorpora un dashboard con CPU, memoria, pods en ejecución y réplicas disponibles, y una regla de alerta por ausencia de réplicas durante dos minutos.
 
-El archivo `Jenkinsfile` define tres etapas:
+La máquina virtual presentó bloqueos recurrentes al intentar acceder al dashboard. Para completar la verificación se incorporó un workflow manual que reproduce el despliegue en un clúster temporal de GitHub Actions y genera evidencias de las métricas y del dashboard. Esta verificación es complementaria a la ejecución del CD en Jenkins y no reemplaza dicho pipeline. La ejecución n.º 1 del workflow, correspondiente al commit `2f74112`, finalizó satisfactoriamente en 4 minutos. Prometheus obtuvo métricas de CPU y memoria; Grafana mostró un pod en ejecución y una réplica disponible. La regla de alerta se encontraba registrada, con estado `inactive` y salud `ok`, coherente con el estado normal del Deployment.
 
-1. Clonar el repositorio.
-2. Construir una imagen Docker.
-3. Publicar la imagen en Docker Hub.
+La captura real del [dashboard de Grafana](docs/entrega-2/evidencias/14-dashboard-grafana.png) y los [resultados de Prometheus](docs/entrega-2/evidencias/monitoreo-github/metricas-prometheus.json) documentan la ejecución. El clúster de GitHub Actions es temporal; el dashboard no permanece accesible al finalizar la ejecución, pero sus evidencias se conservan en el repositorio.
 
-Para ejecutarlo se necesita un agente Jenkins con la etiqueta `linux-docker`, con Git y Docker disponibles. También se debe indicar el usuario de Docker Hub mediante el parámetro `DOCKERHUB_USUARIO` y configurar las credenciales con el identificador `dockerhub-credenciales`.
+## Resultados y documentación
 
-Las credenciales deben almacenarse en Jenkins y no dentro del código.
+El detalle de las etapas, los hallazgos de seguridad, las limitaciones del entorno y las evidencias se encuentra en el [informe técnico de la segunda entrega](docs/entrega-2/informe-entrega-2.md). La configuración de monitoreo se describe en [monitoring/README.md](monitoring/README.md).
 
-En esta primera entrega se presenta la definición de las etapas. El pipeline de Jenkins todavía no se ha ejecutado. Antes de una ejecución, se debe seleccionar una versión del código que haya superado la validación en GitHub Actions.
-
-## Resultados y alcance
-
-Se verificó una ejecución automática de GitHub Actions mediante un push al repositorio. Las 15 pruebas pasaron y la imagen Docker se construyó correctamente.
-
-Quedan fuera de esta entrega la ejecución de Jenkins, la publicación de la imagen en Docker Hub y el despliegue en Kubernetes. Tampoco se ha implementado una conexión automática entre GitHub Actions y Jenkins.
+SonarQube no fue ejecutado. El análisis de seguridad se realizó con Ruff, Trivy y Snyk; la rúbrica admite SonarQube y/o Snyk.
